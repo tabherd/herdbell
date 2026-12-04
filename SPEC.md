@@ -36,6 +36,7 @@ One JSON file for each open thread, in UTF-8, named anything that's unique to th
   "error": null,
   "changed": "2026-12-04T15:21:07Z",
   "pid": 48211,
+  "started": "2026-12-04T09:02:44Z",
   "actions": {
     "open": "herdbell-editor://agent/thread/4f6c2a1e-9b0d-4c3e-8f7a-2d5b1e0c9a84",
     "send": ["hbe", "agent", "send", "4f6c2a1e-9b0d-4c3e-8f7a-2d5b1e0c9a84"],
@@ -47,17 +48,18 @@ One JSON file for each open thread, in UTF-8, named anything that's unique to th
 | Field | |
 |---|---|
 | `herdbell` | This format's version: `1`. |
-| `bell` | The bell's name, the same as its folder's. |
+| `bell` | The bell's name, the same as its folder's. Readers go by the folder; a hook, which has no folder, goes by this. |
 | `version` | The bell's version, as its users see it, such as `1.31.0-hb.0.2.0` or `0.3.1`. See [Versions](#versions). |
 | `thread` | The thread's ID, as the bell knows it. |
 | `agent` | The agent running the thread, such as `zed`, `claude-code`, `codex` or `gemini`. |
 | `title` | The thread's title, or `null` until it has one. |
 | `folder` | The full path of the folder the thread works in, or `null`. |
 | `state` | `working`, `waiting`, `idle` or `cancelled`. See below. |
-| `waiting` | While `state` is `waiting`: `tool`, the tool waiting for approval, and `detail`, what it wants to do, such as a command line or a file's path. Otherwise `null`. |
+| `waiting` | While `state` is `waiting`: `tool`, the tool waiting for approval, or `null` when the agent is asking the user a question, and `detail`, what the tool wants to do, such as a command line or a file's path, or the question. Otherwise `null`. |
 | `error` | If the last turn ended in an error, its message. Otherwise `null`. |
 | `changed` | When `state` last changed, in UTC, in ISO 8601. |
 | `pid` | The process ID of the program that wrote the file. |
+| `started` | When that process started, in UTC, in ISO 8601, or `null`. A reader that can check it tells the bell from another process that's since been given the same ID. |
 | `actions` | How to steer the thread, or `null`. See below. |
 
 The states:
@@ -67,27 +69,29 @@ The states:
 - **`idle`:** no turn is going. The last one finished, or failed, in which case `error` says why.
 - **`cancelled`:** no turn is going. The last one was cancelled.
 
+There are no others. A reader skips a file whose `state` it doesn't know, so a new state would raise `herdbell`.
+
 A status file holds no prompts and no replies. It says what a thread is doing, not what's in it.
 
 ### Actions
 
 Each one is optional. A reader offers only the ones a file has.
 
-- **`open`:** a link that brings the thread's window forward, with the thread showing.
-- **`send`:** a command that sends the thread a prompt, as a list of its program and arguments. The reader adds the prompt as one more argument.
+- **`open`:** a link that brings the thread's window forward, with the thread showing. Its scheme is one the bell's app registers with the system, so the link works whether or not the app is running, and a reader can keep it to reopen the thread after its file is gone.
+- **`send`:** a command that sends the thread a prompt, as a list of its program and arguments. The reader adds the prompt as one more argument. The program is an executable, not a script such as a `.cmd` or `.bat` file on Windows, since readers run it without a shell.
 - **`cancel`:** a command that cancels the thread's turn, in the same form.
 
 ## Writing
 
 - Write a thread's file when its thread opens, and again whenever anything in it changes.
-- Replace a file whole: write to a new file in the same folder, then rename it over the old one, so a reader never sees half a file.
+- Replace a file whole: write to a new file in the same folder, with a name that doesn't end in `.json`, then rename it over the old one, so a reader never sees half a file.
 - Remove a thread's file when the thread closes, and every file of your own when your program exits.
 - On starting, remove any of your folder's files whose `pid` isn't running: they're left from a crash.
 
 ## Reading
 
 - Watch `status/` and the bells' folders in it.
-- Skip any file that doesn't parse, whose `herdbell` you don't know, or whose `pid` isn't running.
+- Skip any file that doesn't parse, whose `herdbell` or `state` you don't know, or whose `pid` isn't running, or is running but started at another time than `started` says.
 - Ignore fields you don't know.
 
 ## Versions

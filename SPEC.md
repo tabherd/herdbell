@@ -50,7 +50,7 @@ One JSON file for each open thread, in UTF-8, named anything that's unique to th
 | `herdbell` | This format's version: `1`. |
 | `bell` | The bell's name, the same as its folder's. Readers go by the folder; a hook, which has no folder, goes by this. |
 | `version` | The bell's version, as its users see it, such as `1.31.0-hb.0.2.0` or `0.3.1`. See [Versions](#versions). |
-| `thread` | The thread's ID, as the bell knows it. |
+| `thread` | The thread's ID, as the bell knows it. When the thread is another agent's session that has an ID of its own, such as Claude Code's or Codex's, it's that ID, so a reader that also reads the agent's own files shows the thread once. |
 | `agent` | The agent running the thread, such as `zed`, `claude-code`, `codex` or `gemini`. |
 | `title` | The thread's title, or `null` until it has one. |
 | `folder` | The full path of the folder the thread works in, or `null`. |

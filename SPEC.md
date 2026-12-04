@@ -26,6 +26,7 @@ One JSON file for each open thread, in UTF-8, named anything that's unique to th
 {
   "herdbell": 1,
   "bell": "herdbell-editor",
+  "version": "1.31.0-hb.0.2.0",
   "thread": "4f6c2a1e-9b0d-4c3e-8f7a-2d5b1e0c9a84",
   "agent": "zed",
   "title": "Fix the login redirect",
@@ -47,6 +48,7 @@ One JSON file for each open thread, in UTF-8, named anything that's unique to th
 |---|---|
 | `herdbell` | This format's version: `1`. |
 | `bell` | The bell's name, the same as its folder's. |
+| `version` | The bell's version, as its users see it, such as `1.31.0-hb.0.2.0` or `0.3.1`. See [Versions](#versions). |
 | `thread` | The thread's ID, as the bell knows it. |
 | `agent` | The agent running the thread, such as `zed`, `claude-code`, `codex` or `gemini`. |
 | `title` | The thread's title, or `null` until it has one. |
@@ -86,7 +88,12 @@ Each one is optional. A reader offers only the ones a file has.
 
 - Watch `status/` and the bells' folders in it.
 - Skip any file that doesn't parse, whose `herdbell` you don't know, or whose `pid` isn't running.
-- Ignore fields you don't know. A later version of this format adds fields without changing `herdbell`, and changes `herdbell` only when it changes what a field means.
+- Ignore fields you don't know.
+
+## Versions
+
+- **The format's version** is `herdbell`, a whole number. It goes up only for a change that would break readers, such as a field changing what it means. A new field doesn't raise it, since readers ignore fields they don't know.
+- **Each bell's version** is its own, numbered the way its host expects: a VS Code extension's is `major.minor.patch`, and Herdbell Editor's is the Zed release it's built on with its own version after it. A bell writes it in `version`. Readers show it, and may warn about one known to be broken, but never compare one bell's version with another's, or take it to say which format a bell writes: `herdbell` says that.
 
 ## Hooks
 

@@ -2,7 +2,7 @@
 
 *Version 1, draft, 2026-12-04.*
 
-A **bell** is a program, or a plugin inside one, that runs coding agents and says what each of their threads is doing, so that other programs, such as [Tabherd](https://github.com/tleeadams/tabherd), can show each thread exactly and steer it. This is what a bell does and how others read it.
+A **bell** is a program, or a plugin inside one, that runs coding agents and says what each of their threads is doing, so that other programs, such as [Tabherd](https://github.com/tabherd/tabherd), can show each thread exactly and steer it. This is what a bell does and how others read it.
 
 A **thread** is one conversation with an agent. A **turn** runs from a prompt being sent until the agent stops: it has answered, failed, or been cancelled.
 
